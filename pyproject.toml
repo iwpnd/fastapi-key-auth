@@ -37,7 +37,8 @@ dev = [
     "ruff>=0.9.2",
     "gitlint>=0.19.1",
     "python-semantic-release>=9.21.0",
-    "httpx>=0.28.1"
+    "httpx>=0.28.1",
+    "python-dotenv>=1.2.1",
 ]
 
 [build-system]

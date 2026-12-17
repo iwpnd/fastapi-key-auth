@@ -6,20 +6,23 @@ from starlette.requests import HTTPConnection
 from starlette.responses import JSONResponse, Response
 from starlette.types import ASGIApp, Receive, Scope, Send
 
-from ..utils import get_api_keys_in_env, get_default_api_key_pattern
+from ..utils import KeyStore, get_default_api_key_pattern
 
 
 class Authenticator:
     key_pattern: str
+    key_store: KeyStore
+
+    def __init__(self, key_pattern: str) -> None:
+        self.key_store = KeyStore(key_pattern)
 
     def authenticate(self, conn: HTTPConnection) -> bool:
         if "x-api-key" not in conn.headers:
             raise AuthenticationError("no api key")
 
         api_key = conn.headers["x-api-key"]
-        for key in get_api_keys_in_env(self.key_pattern):
-            if api_key == key:
-                return True
+        if self.key_store.exists(api_key):
+            return True
 
         raise AuthenticationError("invalid api key")
 
@@ -33,6 +36,8 @@ class AuthorizerMiddleware(Authenticator):
         on_error: typing.Callable[[HTTPConnection, AuthenticationError], Response]
         | None = None,
     ) -> None:
+        super().__init__(key_pattern)
+
         self.app = app
         self.on_error: typing.Callable[
             [HTTPConnection, AuthenticationError], Response
