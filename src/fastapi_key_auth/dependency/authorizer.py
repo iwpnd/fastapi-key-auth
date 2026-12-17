@@ -18,4 +18,4 @@ class AuthorizerDependency:
         if not self.key_store.exists(x_api_key):
             raise HTTPException(status_code=401, detail="unauthorized")
 
-        return
+        return None

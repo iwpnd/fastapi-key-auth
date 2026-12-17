@@ -1,10 +1,11 @@
 import hashlib
 import os
+from typing import ClassVar
 
 
 class KeyStore:
     is_init: bool = False
-    keys: list[str] = []
+    keys: ClassVar[list[str]] = []
 
     def __init__(self, key_pattern: str) -> None:
         keys = [
@@ -16,7 +17,7 @@ class KeyStore:
         keys = [x for x in keys if x]
 
         for key in keys:
-            if not key and key == "":
+            if not key or key == "":
                 continue
 
             digest = hashlib.sha256(
@@ -32,11 +33,7 @@ class KeyStore:
 
         k = hashlib.sha256(api_key.encode("utf-8"), usedforsecurity=True).hexdigest()
 
-        for key in self.keys:
-            if key == k:
-                return True
-
-        return False
+        return any(k == key for key in self.keys)
 
 
 def get_default_api_key_pattern() -> str:
